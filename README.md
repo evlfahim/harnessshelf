@@ -47,6 +47,9 @@ node packages/cli/dist/index.js --db ./harnessshelf.db link <entry-id> <session-
 node packages/cli/dist/index.js --db ./harnessshelf.db history <entry-id>
 node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json          # review proposals
 node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json --yes  # apply
+node packages/cli/dist/index.js --db ./harnessshelf.db export [--out backup.json]   # JSON to stdout or file
+node packages/cli/dist/index.js --db ./harnessshelf.db backup ./backup.json          # portable backup file
+node packages/cli/dist/index.js --db ./harnessshelf.db restore ./backup.json          # restore into a (fresh) db
 ```
 
 `--db` defaults to `./harnessshelf.db` (or `$HARNESSSHELF_DB`).
@@ -59,6 +62,7 @@ node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json --
 - Sessions: `addSession({name,startedAt?,endedAt?,notes?})`, `getSession(id)`, `listSessions()`
 - Sessions: `addSession(input)`, `recordSession({ name, notes?, entryIds? })` (creates a session and links active entries atomically), `getSession(id)`, `listSessions()`
 - Links: `linkSession(entryId, sessionId, note?, usedAt?)`, `unlinkSession(entryId, sessionId)`, `sessionsForEntry(id)`, `entriesForSession(id)`
+- Export/backup: `exportShelf(store)` / `exportShelfJson(store)` → portable JSON; `parseBackup(text)` validates; `importBackup(store, backup)` restores entries/sessions/links/history (skips existing ids); `listLinks()`, `listHistory()`
 - Import: `parseImport(jsonText)` → proposals (array or `{entries:[...]}`, fields name/key/id, type/kind, status, reason/why, tags); `applyImport(store, proposals)` creates entries, skipping duplicates
 - History: `historyForEntry(id)` — every create/update/link is recorded with actor, reason, old/new values
 

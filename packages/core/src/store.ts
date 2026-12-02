@@ -199,6 +199,16 @@ export class ShelfStore {
     return r.changes > 0;
   }
 
+  listLinks(): EntrySessionLink[] {
+    const rows = this.db.prepare('SELECT entry_id, session_id, used_at, note FROM entry_sessions ORDER BY used_at ASC').all() as any[];
+    return rows.map(r => ({ entryId: r.entry_id, sessionId: r.session_id, usedAt: r.used_at, note: r.note }));
+  }
+
+  listHistory(): HistoryEntry[] {
+    const rows = this.db.prepare('SELECT * FROM history ORDER BY created_at ASC, id ASC').all() as any[];
+    return rows.map(rowToHistory);
+  }
+
   sessionsForEntry(entryId: string): Session[] {
     const rows = this.db.prepare(`
       SELECT s.* FROM sessions s JOIN entry_sessions es ON es.session_id = s.id

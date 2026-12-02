@@ -1,5 +1,5 @@
-import { openDatabase, ShelfStore, parseImport, applyImport } from '@harnessshelf/core';
-import { readFileSync } from 'node:fs';
+import { openDatabase, ShelfStore, parseImport, applyImport, exportShelfJson, parseBackup, importBackup } from '@harnessshelf/core';
+import { readFileSync, writeFileSync } from 'node:fs';
 import type { Entry, EntryType, EntryStatus, Session, HistoryEntry } from '@harnessshelf/core';
 
 export interface CliIO {
@@ -157,6 +157,36 @@ export function runCli(opts: CliOptions): number {
         for (const s of result.skipped) io.stdout(`  skipped: ${s.name} (${s.reason})`);
         return 0;
       }
+      case 'export': {
+        const { flags } = parseFlags(rest);
+        const json = exportShelfJson(store);
+        const out = flags.out as string | undefined;
+        if (out) { writeFileSync(out, json); io.stdout(`exported to ${out}`); }
+        else io.stdout(json);
+        return 0;
+      }
+      case 'backup': {
+        const { positional } = parseFlags(rest);
+        const file = positional[0];
+        if (!file) { io.stderr('error: usage: backup <file>'); return 2; }
+        const json = exportShelfJson(store);
+        writeFileSync(file, json);
+        const parsed = parseBackup(json);
+        io.stdout(`backup written to ${file}: ${parsed.entries.length} entries, ${parsed.sessions.length} sessions, ${parsed.links.length} links, ${parsed.history.length} history records`);
+        return 0;
+      }
+      case 'restore': {
+        const { positional } = parseFlags(rest);
+        const file = positional[0];
+        if (!file) { io.stderr('error: usage: restore <file>'); return 2; }
+        let text: string;
+        try { text = readFileSync(file, 'utf8'); } catch (e: any) { io.stderr(`error: cannot read file: ${e.message}`); return 1; }
+        let backup;
+        try { backup = parseBackup(text); } catch (e: any) { io.stderr(`error: ${e.message}`); return 1; }
+        const result = importBackup(store, backup);
+        io.stdout(`restored: ${result.entriesCreated} entries, ${result.sessionsCreated} sessions, ${result.linksCreated} links, ${result.historyCreated} history records (skipped ${result.skipped.length})`);
+        return 0;
+      }
       case 'help':
       case undefined: {
         io.stdout(`HarnessShelf CLI
@@ -173,6 +203,9 @@ Commands:
   session record --name <name> [--entries id1,id2] [--notes ...]
   session list
   import <file> [--yes]   review and apply a settings/config JSON file
+  export [--out <file>]   export the full shelf as JSON
+  backup <file>           write a portable backup file
+  restore <file>          restore a backup file
 
 Options:
   --db <path>   database path (default: ./harnessshelf.db)
