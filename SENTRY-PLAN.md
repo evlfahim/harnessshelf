@@ -41,5 +41,5 @@ VS Code extension: the core shelf logic lives in a framework-agnostic TypeScript
 - [x] 12. Write the README: how to run the web UI and CLI, how to install the VS Code plugin, and how to turn the core into a plugin
 - [x] 13. Validate --status in CLI list/search and error on invalid values
 - [x] 14. Skip duplicate session_linked history when entry is already linked to a session
-- [ ] 15. Support id prefix or name lookup for entry/session ids in CLI commands
+- [x] 15. Support id prefix or name lookup for entry/session ids in CLI commands
 - [ ] 16. Verify /api/tags aggregates tags from tagged entries and add a regression test

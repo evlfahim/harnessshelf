@@ -45,14 +45,16 @@ node packages/cli/dist/index.js --db ./harnessshelf.db list [--type model] [--st
 node packages/cli/dist/index.js --db ./harnessshelf.db search "fast"
 node packages/cli/dist/index.js --db ./harnessshelf.db session add --name my-session
 node packages/cli/dist/index.js --db ./harnessshelf.db session record --name my-session --entries <entry-id>,<entry-id>
-node packages/cli/dist/index.js --db ./harnessshelf.db link <entry-id> <session-id> [--note ...]
-node packages/cli/dist/index.js --db ./harnessshelf.db history <entry-id>
+node packages/cli/dist/index.js --db ./harnessshelf.db link <entry-id|name> <session-id|name> [--note ...]
+node packages/cli/dist/index.js --db ./harnessshelf.db history <entry-id|name>
 node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json          # review proposals
 node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json --yes  # apply
 node packages/cli/dist/index.js --db ./harnessshelf.db export [--out backup.json]   # JSON to stdout or file
 node packages/cli/dist/index.js --db ./harnessshelf.db backup ./backup.json          # portable backup file
 node packages/cli/dist/index.js --db ./harnessshelf.db restore ./backup.json          # restore into a (fresh) db
 ```
+
+CLI commands accept full ids, id prefixes, or exact/unique names for entries and sessions.
 
 `--db` defaults to `./harnessshelf.db` (or `$HARNESSSHELF_DB`). After `npm run build`, the `harnessshelf` binary is available via the workspace (`npm link --workspace=@harnessshelf/cli` or `npx harnessshelf`).
 

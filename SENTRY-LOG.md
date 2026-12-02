@@ -20,3 +20,5 @@
 - 2026-12-03 00:34 Reviewer: 8/10. Complete, tested, local-first shelf with core/web/CLI/VS Code plugin and all 12 steps done; only minor CLI validation/history-duplication/id-lookup polish keeps it from a higher score.
 - 2026-12-03 00:40 Step 13 done: CLI list/search now validate --status (invalid value -> exit 2 with error message); added 3 tests (list/search invalid, list valid). CLI suite green (14 tests); build passes.
 - 2026-12-03 00:35 Step 13 done: CLI list/search now validate --status: invalid values exit 2 with a clear error; valid values pass through. Added 3 regression tests (list/search invalid, list valid). CLI suite green (14 tests), full build passes.
+- 2026-12-03 00:38 Step 14 done: linkSession now detects an existing entry_sessions row and only refreshes used_at/note (no duplicate session_linked history). Added regression test; full suite green (core 24, cli 14, web 6, vscode-plugin 4).
+- 2026-12-03 20:40 Step 15 done: CLI link/history/session record now resolve entries/sessions by full id, id prefix, or exact/unique name (ambiguous prefixes error out). Added 3 regression tests; CLI suite green (17 tests), full build passes.

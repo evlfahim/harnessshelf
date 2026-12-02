@@ -116,3 +116,33 @@ describe('status validation', () => {
     expect(out.join('\n')).toContain('m1');
   });
 });
+
+describe('id/name lookup', () => {
+  it('link/history/session record accept name and prefix', () => {
+    run(['add', '--type', 'model', '--name', 'gpt-x', '--reason', 'fast']);
+    const entryId = out[0].split('  ')[0];
+    run(['session', 'add', '--name', 'sess-1']);
+    const sessionId = out[0].split('  ')[0];
+
+    expect(run(['link', 'gpt-x', 'sess-1'])).toBe(0);
+    expect(out.join('\n')).toContain('linked');
+
+    expect(run(['history', entryId.slice(0, 8)])).toBe(0);
+    expect(out.join('\n')).toContain('created');
+
+    expect(run(['session', 'record', '--name', 'sess-2', '--entries', 'gpt-x'])).toBe(0);
+    expect(out.join('\n')).toContain('entry: gpt-x');
+  });
+
+  it('ambiguous name prefix errors', () => {
+    run(['add', '--type', 'model', '--name', 'gpt-a']);
+    run(['add', '--type', 'model', '--name', 'gpt-b']);
+    expect(run(['history', 'gpt'])).toBe(1);
+    expect(err.join('\n')).toContain('ambiguous');
+  });
+
+  it('unknown entry name errors', () => {
+    expect(run(['history', 'nope'])).toBe(1);
+    expect(err.join('\n')).toContain('entry not found');
+  });
+});

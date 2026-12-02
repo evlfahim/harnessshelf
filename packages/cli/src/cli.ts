@@ -52,6 +52,41 @@ function fmtHistory(h: HistoryEntry): string {
   return `${h.createdAt}  ${h.action}${field}${vals}  (${h.actor ?? 'system'})${h.reason ? ' — ' + h.reason : ''}`;
 }
 
+
+function resolveEntry(store: ShelfStore, query: string): { entry?: Entry; error?: string } {
+  const exact = store.getEntry(query);
+  if (exact) return { entry: exact };
+  const all = store.listEntries();
+  const byPrefix = all.filter(e => e.id.startsWith(query));
+  if (byPrefix.length === 1) return { entry: byPrefix[0] };
+  if (byPrefix.length > 1) return { error: `ambiguous entry id prefix: ${query} (${byPrefix.length} matches)` };
+  const q = query.toLowerCase();
+  const byName = all.filter(e => e.name.toLowerCase() === q);
+  if (byName.length === 1) return { entry: byName[0] };
+  if (byName.length > 1) return { error: `ambiguous entry name: ${query} (${byName.length} matches)` };
+  const byNamePrefix = all.filter(e => e.name.toLowerCase().startsWith(q));
+  if (byNamePrefix.length === 1) return { entry: byNamePrefix[0] };
+  if (byNamePrefix.length > 1) return { error: `ambiguous entry name prefix: ${query} (${byNamePrefix.length} matches)` };
+  return { error: `entry not found: ${query}` };
+}
+
+function resolveSession(store: ShelfStore, query: string): { session?: Session; error?: string } {
+  const exact = store.getSession(query);
+  if (exact) return { session: exact };
+  const all = store.listSessions();
+  const byPrefix = all.filter(s => s.id.startsWith(query));
+  if (byPrefix.length === 1) return { session: byPrefix[0] };
+  if (byPrefix.length > 1) return { error: `ambiguous session id prefix: ${query} (${byPrefix.length} matches)` };
+  const q = query.toLowerCase();
+  const byName = all.filter(s => s.name.toLowerCase() === q);
+  if (byName.length === 1) return { session: byName[0] };
+  if (byName.length > 1) return { error: `ambiguous session name: ${query} (${byName.length} matches)` };
+  const byNamePrefix = all.filter(s => s.name.toLowerCase().startsWith(q));
+  if (byNamePrefix.length === 1) return { session: byNamePrefix[0] };
+  if (byNamePrefix.length > 1) return { error: `ambiguous session name prefix: ${query} (${byNamePrefix.length} matches)` };
+  return { error: `session not found: ${query}` };
+}
+
 export function runCli(opts: CliOptions): number {
   const { dbPath, io, argv } = opts;
   const [cmd, ...rest] = argv;
@@ -102,20 +137,25 @@ export function runCli(opts: CliOptions): number {
       }
       case 'link': {
         const { positional, flags } = parseFlags(rest);
-        const entryId = positional[0];
-        const sessionId = positional[1] ?? (flags.session as string);
-        if (!entryId || !sessionId) { io.stderr('error: usage: link <entry-id> <session-id> [--note ...]'); return 2; }
-        const link = store.linkSession(entryId, sessionId, flags.note as string | undefined);
+        const entryQ = positional[0];
+        const sessionQ = positional[1] ?? (flags.session as string);
+        if (!entryQ || !sessionQ) { io.stderr('error: usage: link <entry-id|name> <session-id|name> [--note ...]'); return 2; }
+        const rE = resolveEntry(store, entryQ);
+        if (rE.error) { io.stderr(`error: ${rE.error}`); return 1; }
+        const rS = resolveSession(store, sessionQ);
+        if (rS.error) { io.stderr(`error: ${rS.error}`); return 1; }
+        const link = store.linkSession(rE.entry!.id, rS.session!.id, flags.note as string | undefined);
         io.stdout(`linked ${link.entryId} ↔ ${link.sessionId} (${link.usedAt})`);
         return 0;
       }
       case 'history': {
         const { positional } = parseFlags(rest);
-        const entryId = positional[0];
-        if (!entryId) { io.stderr('error: usage: history <entry-id>'); return 2; }
-        const entry = store.getEntry(entryId);
-        if (!entry) { io.stderr(`error: entry not found: ${entryId}`); return 1; }
-        const hist = store.historyForEntry(entryId);
+        const entryQ = positional[0];
+        if (!entryQ) { io.stderr('error: usage: history <entry-id|name>'); return 2; }
+        const rE = resolveEntry(store, entryQ);
+        if (rE.error) { io.stderr(`error: ${rE.error}`); return 1; }
+        const entry = rE.entry!;
+        const hist = store.historyForEntry(entry.id);
         if (hist.length === 0) { io.stdout('(no history)'); return 0; }
         io.stdout(`history for ${entry.name} (${entry.id}):`);
         for (const h of hist) io.stdout('  ' + fmtHistory(h));
@@ -134,8 +174,14 @@ export function runCli(opts: CliOptions): number {
         if (sub === 'record') {
           const { flags } = parseFlags(rest.slice(1));
           const name = flags.name as string;
-          if (!name) { io.stderr('error: usage: session record --name <name> [--entries id1,id2] [--notes ...]'); return 2; }
-          const entryIds = typeof flags.entries === 'string' ? flags.entries.split(',').map(x => x.trim()).filter(Boolean) : [];
+          if (!name) { io.stderr('error: usage: session record --name <name> [--entries id|name,...] [--notes ...]'); return 2; }
+          const entryIdsRaw = typeof flags.entries === 'string' ? flags.entries.split(',').map(x => x.trim()).filter(Boolean) : [];
+          const entryIds: string[] = [];
+          for (const q of entryIdsRaw) {
+            const r = resolveEntry(store, q);
+            if (r.error) { io.stderr(`error: ${r.error}`); return 1; }
+            entryIds.push(r.entry!.id);
+          }
           const s = store.recordSession({ name, notes: flags.notes as string | undefined, entryIds });
           io.stdout(fmtSession(s));
           const linked = store.entriesForSession(s.id);
@@ -207,10 +253,10 @@ Commands:
   add --type <model|tool|prompt|config> --name <name> [--status ...] [--reason ...] [--tags a,b]
   list [--type ...] [--status ...] [--tag ...]
   search <query> [--type ...] [--status ...] [--tag ...]
-  link <entry-id> <session-id> [--note ...]
-  history <entry-id>
+  link <entry-id|name> <session-id|name> [--note ...]
+  history <entry-id|name>
   session add --name <name> [--notes ...]
-  session record --name <name> [--entries id1,id2] [--notes ...]
+  session record --name <name> [--entries id|name,...] [--notes ...]
   session list
   import <file> [--yes]   review and apply a settings/config JSON file
   export [--out <file>]   export the full shelf as JSON
