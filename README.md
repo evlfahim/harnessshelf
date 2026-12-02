@@ -1,12 +1,15 @@
 # HarnessShelf
 
-Local-first shelf that records why each model, tool, and prompt is enabled, links every entry to the sessions that used it, and turns a settings dump into a searchable, reasoned knowledge base.
+Local-first shelf that records **why** each model, tool, and prompt is enabled, links every entry to the sessions that used it, and turns a settings dump into a searchable, reasoned knowledge base.
+
+No network required. Data lives in a single SQLite file you own.
 
 ## Layout
 
 - `packages/core` — framework-agnostic core (`@harnessshelf/core`): data model, SQLite store, API
 - `packages/web` — local web UI (`@harnessshelf/web`)
 - `packages/cli` — CLI (`@harnessshelf/cli`): `harnessshelf` binary
+- `packages/vscode-plugin` — VS Code extension (`harnessshelf-vscode`)
 
 ## Develop
 
@@ -14,15 +17,14 @@ Local-first shelf that records why each model, tool, and prompt is enabled, link
 npm install
 npm run build
 npm test
-npm run dev:web
 ```
 
-See SENTRY-PLAN.md for the full roadmap.
+Requires Node.js >= 20. See SENTRY-PLAN.md for the roadmap.
 
 ## Web UI (@harnessshelf/web)
 
 ```sh
-npm run dev:web        # tsx dev server
+npm run dev:web                                    # tsx dev server
 npm run build && npm start --workspace=@harnessshelf/web
 ```
 
@@ -52,14 +54,13 @@ node packages/cli/dist/index.js --db ./harnessshelf.db backup ./backup.json     
 node packages/cli/dist/index.js --db ./harnessshelf.db restore ./backup.json          # restore into a (fresh) db
 ```
 
-`--db` defaults to `./harnessshelf.db` (or `$HARNESSSHELF_DB`).
+`--db` defaults to `./harnessshelf.db` (or `$HARNESSSHELF_DB`). After `npm run build`, the `harnessshelf` binary is available via the workspace (`npm link --workspace=@harnessshelf/cli` or `npx harnessshelf`).
 
 ## Core store API (@harnessshelf/core)
 
 `ShelfStore` wraps a better-sqlite3 handle (`openDatabase(path)`).
 
 - Entries: `addEntry({type,name,status?,reason?,tags?})`, `getEntry(id)`, `updateEntry(id, patch)` (records per-field history), `deleteEntry(id)`, `listEntries({type?,status?,tag?,query?})`, `searchEntries(query, filter?)`
-- Sessions: `addSession({name,startedAt?,endedAt?,notes?})`, `getSession(id)`, `listSessions()`
 - Sessions: `addSession(input)`, `recordSession({ name, notes?, entryIds? })` (creates a session and links active entries atomically), `getSession(id)`, `listSessions()`
 - Links: `linkSession(entryId, sessionId, note?, usedAt?)`, `unlinkSession(entryId, sessionId)`, `sessionsForEntry(id)`, `entriesForSession(id)`
 - Export/backup: `exportShelf(store)` / `exportShelfJson(store)` → portable JSON; `parseBackup(text)` validates; `importBackup(store, backup)` restores entries/sessions/links/history (skips existing ids); `listLinks()`, `listHistory()`
@@ -70,7 +71,9 @@ All mutations run in a transaction; entry deletes cascade to tags, links and his
 
 ## VS Code plugin (packages/vscode-plugin)
 
-Skeleton extension that renders the shelf in the sidebar and toggles entries with a reason prompt.
+The extension renders the shelf in the sidebar and toggles entries with a reason prompt. It calls `@harnessshelf/core` (`openDatabase` + `ShelfStore`) — no duplicated logic.
+
+### Build & install
 
 ```sh
 npm install
@@ -78,8 +81,40 @@ npm run build --workspace @harnessshelf/core
 npm run build --workspace harnessshelf-vscode
 ```
 
+To try it in development: open this repo in VS Code and press **F5** (runs the extension host with the extension loaded).
+
+To install it as a `.vsix`:
+
+```sh
+cd packages/vscode-plugin
+npx @vscode/vsce package
+code --install-extension harnessshelf-vscode-*.vsix
+```
+
+### What it does
+
 - Sidebar view `harnessshelf.sidebar` lists all entries (type · status); clicking an entry toggles enabled/disabled.
 - Commands: `harnessshelf.toggleEntry` (prompts for a required reason when enabling; disabling records a default reason), `harnessshelf.refresh`.
 - Config: `harnessshelf.dbPath` (defaults to `./harnessshelf.db` in the workspace root).
 
-To try it: open the repo in VS Code, press F5 (or install the packaged extension). The extension calls `@harnessshelf/core` (`openDatabase` + `ShelfStore`) — no duplicated logic.
+## Turning the core into a plugin
+
+The core is deliberately framework-agnostic: `@harnessshelf/core` has no UI dependencies and only depends on `better-sqlite3`. Any host (VS Code, a desktop app, a server, a CLI) can embed it:
+
+```ts
+import { openDatabase, ShelfStore } from '@harnessshelf/core';
+
+const db = openDatabase('./harnessshelf.db');
+const store = new ShelfStore(db);
+const entry = store.addEntry({ type: 'model', name: 'gpt-x', reason: 'fast' });
+```
+
+To build a new plugin/host:
+
+1. Depend on `@harnessshelf/core` (workspace `*`, or the published version).
+2. Open the store with `openDatabase(path)` and wrap it in `ShelfStore`.
+3. Render entries/sessions/history from the store API (`listEntries`, `getEntry`, `sessionsForEntry`, `historyForEntry`, …).
+4. For toggles/edits, call `updateEntry(id, { status, historyReason, actor })` so every change is recorded with a reason.
+5. Keep the host thin: all storage, validation, migrations, and history live in the core.
+
+The VS Code extension in `packages/vscode-plugin` is the reference example: `src/extension.ts` wires the store to a `TreeDataProvider`, and `src/view-model.ts` holds the pure logic (list/toggle) that is unit-tested without VS Code.
