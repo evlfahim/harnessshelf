@@ -1,0 +1,65 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { runCli } from '../src/cli.js';
+
+let dir: string;
+let dbPath: string;
+let out: string[];
+let err: string[];
+
+function run(argv: string[]): number {
+  out = []; err = [];
+  return runCli({ dbPath, argv, io: { stdout: s => out.push(s), stderr: s => err.push(s) } });
+}
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'hs-cli-'));
+  dbPath = join(dir, 'test.db');
+});
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('cli', () => {
+  it('add + list + search + history + link', () => {
+    expect(run(['add', '--type', 'model', '--name', 'gpt-x', '--reason', 'fast', '--tags', 'a,b'])).toBe(0);
+    const entryId = out[0].split('  ')[0];
+    expect(out[0]).toContain('gpt-x');
+
+    expect(run(['list'])).toBe(0);
+    expect(out.join('\n')).toContain('gpt-x');
+
+    expect(run(['search', 'fast'])).toBe(0);
+    expect(out.join('\n')).toContain('gpt-x');
+
+    expect(run(['session', 'add', '--name', 'sess-1'])).toBe(0);
+    const sessionId = out[0].split('  ')[0];
+
+    expect(run(['link', entryId, sessionId, '--note', 'used'])).toBe(0);
+    expect(out.join('\n')).toContain('linked');
+
+    expect(run(['history', entryId])).toBe(0);
+    expect(out.join('\n')).toContain('created');
+    expect(out.join('\n')).toContain('session_linked');
+  });
+
+  it('rejects invalid type', () => {
+    expect(run(['add', '--type', 'bogus', '--name', 'x'])).toBe(2);
+    expect(err.join('\n')).toContain('--type');
+  });
+
+  it('history for missing entry returns 1', () => {
+    expect(run(['history', 'nope'])).toBe(1);
+  });
+
+  it('session list works', () => {
+    run(['session', 'add', '--name', 's1']);
+    expect(run(['session', 'list'])).toBe(0);
+    expect(out.join('\n')).toContain('s1');
+  });
+
+  it('help prints usage', () => {
+    expect(run(['help'])).toBe(0);
+    expect(out.join('\n')).toContain('Usage');
+  });
+});

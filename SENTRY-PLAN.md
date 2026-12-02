@@ -30,7 +30,7 @@ VS Code extension: the core shelf logic lives in a framework-agnostic TypeScript
 - [x] 1. Set up the repo: TypeScript/Node project with npm workspaces, vitest, and a packages/core + packages/web layout
 - [x] 2. Define the data model (entries, sessions, entry-session links, history) and write the SQLite schema with migrations
 - [x] 3. Implement the core store API (add/update/list/search entries, link sessions, record history) with unit tests
-- [ ] 4. Build the CLI (add, list, search, link, history) over the core API with tests
+- [x] 4. Build the CLI (add, list, search, link, history) over the core API with tests
 - [ ] 5. Implement import from a settings/config file with a review/confirm step and tests
 - [ ] 6. Build the local web UI (browse, search, filter, detail view with reason + linked sessions + history)
 - [ ] 7. Add session recording: CLI/UI command to log a session and attach active entries

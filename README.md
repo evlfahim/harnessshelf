@@ -6,6 +6,7 @@ Local-first shelf that records why each model, tool, and prompt is enabled, link
 
 - `packages/core` — framework-agnostic core (`@harnessshelf/core`): data model, SQLite store, API
 - `packages/web` — local web UI (`@harnessshelf/web`)
+- `packages/cli` — CLI (`@harnessshelf/cli`): `harnessshelf` binary
 
 ## Develop
 
@@ -17,6 +18,20 @@ npm run dev:web
 ```
 
 See SENTRY-PLAN.md for the full roadmap.
+
+## CLI (@harnessshelf/cli)
+
+```sh
+npm run build
+node packages/cli/dist/index.js --db ./harnessshelf.db add --type model --name gpt-x --reason "fast" --tags a,b
+node packages/cli/dist/index.js --db ./harnessshelf.db list [--type model] [--status enabled] [--tag a]
+node packages/cli/dist/index.js --db ./harnessshelf.db search "fast"
+node packages/cli/dist/index.js --db ./harnessshelf.db session add --name my-session
+node packages/cli/dist/index.js --db ./harnessshelf.db link <entry-id> <session-id> [--note ...]
+node packages/cli/dist/index.js --db ./harnessshelf.db history <entry-id>
+```
+
+`--db` defaults to `./harnessshelf.db` (or `$HARNESSSHELF_DB`).
 
 ## Core store API (@harnessshelf/core)
 
