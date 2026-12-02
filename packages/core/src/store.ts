@@ -188,7 +188,15 @@ export class ShelfStore {
     if (!this.getEntry(entryId)) throw new Error(`entry not found: ${entryId}`);
     if (!this.getSession(sessionId)) throw new Error(`session not found: ${sessionId}`);
     const now = usedAt ?? new Date().toISOString();
-    this.db.prepare('INSERT OR REPLACE INTO entry_sessions (entry_id, session_id, used_at, note) VALUES (?,?,?,?)')
+    const existing = this.db.prepare('SELECT used_at, note FROM entry_sessions WHERE entry_id = ? AND session_id = ?')
+      .get(entryId, sessionId) as any;
+    if (existing) {
+      // already linked: refresh the row but do not duplicate history
+      this.db.prepare('UPDATE entry_sessions SET used_at = ?, note = ? WHERE entry_id = ? AND session_id = ?')
+        .run(now, note ?? existing.note ?? null, entryId, sessionId);
+      return { entryId, sessionId, usedAt: now, note: note ?? existing.note ?? null };
+    }
+    this.db.prepare('INSERT INTO entry_sessions (entry_id, session_id, used_at, note) VALUES (?,?,?,?)')
       .run(entryId, sessionId, now, note ?? null);
     this.recordHistory(entryId, 'session_linked', 'session', null, sessionId, note ?? null, 'system', now);
     return { entryId, sessionId, usedAt: now, note: note ?? null };

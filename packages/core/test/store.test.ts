@@ -122,3 +122,19 @@ describe('recordSession', () => {
     expect(() => store.recordSession({ name: 'sess-2', entryIds: ['nope'] })).toThrow(/entry not found/);
   });
 });
+
+describe('duplicate session_linked history', () => {
+  it('does not duplicate history when entry is already linked', () => {
+    const db = openDatabase(':memory:');
+    const store = new ShelfStore(db);
+    const e = store.addEntry({ type: 'model', name: 'm' });
+    const s = store.addSession({ name: 's' });
+    store.linkSession(e.id, s.id, 'first');
+    store.linkSession(e.id, s.id, 'second');
+    store.linkSession(e.id, s.id);
+    const h = store.historyForEntry(e.id).filter(x => x.action === 'session_linked');
+    expect(h).toHaveLength(1);
+    expect(store.sessionsForEntry(e.id)).toHaveLength(1);
+    db.close();
+  });
+});
