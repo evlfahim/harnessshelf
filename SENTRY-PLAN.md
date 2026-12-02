@@ -27,7 +27,7 @@ TypeScript/Node.js with a local web UI (plain HTML/CSS/JS or lightweight fronten
 VS Code extension: the core shelf logic lives in a framework-agnostic TypeScript package (@harnessshelf/core) with a small CLI; the VS Code plugin is a thin wrapper that reads/writes the same local store and renders the shelf in a sidebar tree view, reusing the core API rather than duplicating logic
 
 ## Steps
-- [ ] 1. Set up the repo: TypeScript/Node project with npm workspaces, vitest, and a packages/core + packages/web layout
+- [x] 1. Set up the repo: TypeScript/Node project with npm workspaces, vitest, and a packages/core + packages/web layout
 - [ ] 2. Define the data model (entries, sessions, entry-session links, history) and write the SQLite schema with migrations
 - [ ] 3. Implement the core store API (add/update/list/search entries, link sessions, record history) with unit tests
 - [ ] 4. Build the CLI (add, list, search, link, history) over the core API with tests

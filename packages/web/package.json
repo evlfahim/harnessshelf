@@ -1,0 +1,20 @@
+{
+  "name": "@harnessshelf/web",
+  "version": "0.1.0",
+  "description": "Local web UI for HarnessShelf",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@harnessshelf/core": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}
