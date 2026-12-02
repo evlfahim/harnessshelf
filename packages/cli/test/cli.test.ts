@@ -100,3 +100,19 @@ describe('session record', () => {
     rmSync(tmp, { recursive: true, force: true });
   });
 });
+
+describe('status validation', () => {
+  it('list rejects invalid --status', () => {
+    expect(run(['list', '--status', 'bogus'])).toBe(2);
+    expect(err.join('\n')).toContain('--status');
+  });
+  it('search rejects invalid --status', () => {
+    expect(run(['search', 'x', '--status', 'bogus'])).toBe(2);
+    expect(err.join('\n')).toContain('--status');
+  });
+  it('list accepts valid --status', () => {
+    run(['add', '--type', 'model', '--name', 'm1', '--status', 'enabled']);
+    expect(run(['list', '--status', 'enabled'])).toBe(0);
+    expect(out.join('\n')).toContain('m1');
+  });
+});

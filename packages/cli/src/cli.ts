@@ -31,6 +31,12 @@ function parseFlags(args: string[]): { positional: string[]; flags: Record<strin
   return { positional, flags };
 }
 
+function validateStatus(status: unknown): string | null {
+  if (status === undefined || status === true) return null;
+  if (typeof status === 'string' && ENTRY_STATUSES.includes(status)) return null;
+  return `error: --status must be one of ${ENTRY_STATUSES.join(', ')}`;
+}
+
 function fmtEntry(e: Entry): string {
   const tags = e.tags.length ? ` [${e.tags.join(', ')}]` : '';
   return `${e.id}  ${e.type.padEnd(6)} ${e.status.padEnd(10)} ${e.name}${tags}\n    why: ${e.reason || '(no reason)'}`;
@@ -69,6 +75,8 @@ export function runCli(opts: CliOptions): number {
       case 'list': {
         const { flags } = parseFlags(rest);
         const filter: any = {};
+        const statusErr = validateStatus(flags.status);
+        if (statusErr) { io.stderr(statusErr); return 2; }
         if (flags.type) filter.type = flags.type;
         if (flags.status) filter.status = flags.status;
         if (flags.tag) filter.tag = flags.tag;
@@ -82,6 +90,8 @@ export function runCli(opts: CliOptions): number {
         const q = positional.join(' ').trim();
         if (!q) { io.stderr('error: search query required'); return 2; }
         const filter: any = {};
+        const statusErr = validateStatus(flags.status);
+        if (statusErr) { io.stderr(statusErr); return 2; }
         if (flags.type) filter.type = flags.type;
         if (flags.status) filter.status = flags.status;
         if (flags.tag) filter.tag = flags.tag;
