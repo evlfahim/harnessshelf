@@ -19,6 +19,21 @@ npm run dev:web
 
 See SENTRY-PLAN.md for the full roadmap.
 
+## Web UI (@harnessshelf/web)
+
+```sh
+npm run dev:web        # tsx dev server
+npm run build && npm start --workspace=@harnessshelf/web
+```
+
+Serves a local UI at `http://localhost:4317` (override with `PORT`). Data lives in `./harnessshelf.db` (override with `HARNESSSHELF_DB`).
+
+- Browse/search/filter entries by type, status, tag, and free-text query
+- Detail view: reason, tags, linked sessions, and full change history
+- Create/edit/delete entries from the UI (edits record history with a change reason)
+
+REST API (JSON): `GET /api/entries?type=&status=&tag=&q=`, `GET /api/entries/:id` (includes sessions + history), `POST /api/entries`, `PATCH /api/entries/:id`, `DELETE /api/entries/:id`, `GET /api/sessions`, `POST /api/sessions`, `POST /api/sessions/:id/entries`, `GET /api/tags`, `GET /api/meta`.
+
 ## CLI (@harnessshelf/cli)
 
 ```sh

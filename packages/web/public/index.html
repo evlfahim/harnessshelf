@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarnessShelf</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>HarnessShelf</h1>
+  <p class="tagline">Why each model, tool, and prompt is enabled</p>
+</header>
+<main>
+  <section class="panel" id="list-panel">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search name, reason, tag…">
+      <select id="type-filter"><option value="">All types</option></select>
+      <select id="status-filter"><option value="">All statuses</option></select>
+      <select id="tag-filter"><option value="">All tags</option></select>
+      <button id="new-btn">+ New entry</button>
+    </div>
+    <ul id="entry-list" class="entry-list"></ul>
+  </section>
+  <section class="panel" id="detail-panel">
+    <div id="detail-empty" class="empty">Select an entry to see its reason, sessions, and history.</div>
+    <div id="detail" class="hidden"></div>
+  </section>
+</main>
+<div id="modal-backdrop" class="hidden">
+  <div id="modal" class="modal"></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

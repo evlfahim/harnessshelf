@@ -32,7 +32,7 @@ VS Code extension: the core shelf logic lives in a framework-agnostic TypeScript
 - [x] 3. Implement the core store API (add/update/list/search entries, link sessions, record history) with unit tests
 - [x] 4. Build the CLI (add, list, search, link, history) over the core API with tests
 - [x] 5. Implement import from a settings/config file with a review/confirm step and tests
-- [ ] 6. Build the local web UI (browse, search, filter, detail view with reason + linked sessions + history)
+- [x] 6. Build the local web UI (browse, search, filter, detail view with reason + linked sessions + history)
 - [ ] 7. Add session recording: CLI/UI command to log a session and attach active entries
 - [ ] 8. Add export/import (JSON) and a portable backup command with tests
 - [ ] 9. Write the VS Code plugin skeleton (package.json, extension entry, sidebar tree view) calling the core package
