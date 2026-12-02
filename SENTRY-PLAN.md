@@ -42,4 +42,4 @@ VS Code extension: the core shelf logic lives in a framework-agnostic TypeScript
 - [x] 13. Validate --status in CLI list/search and error on invalid values
 - [x] 14. Skip duplicate session_linked history when entry is already linked to a session
 - [x] 15. Support id prefix or name lookup for entry/session ids in CLI commands
-- [ ] 16. Verify /api/tags aggregates tags from tagged entries and add a regression test
+- [x] 16. Verify /api/tags aggregates tags from tagged entries and add a regression test

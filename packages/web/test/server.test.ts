@@ -59,6 +59,19 @@ describe('web API', () => {
     const tags = await (await fetch(base + '/api/tags')).json();
     expect(Array.isArray(tags)).toBe(true);
   });
+
+  it('aggregates tags from tagged entries', async () => {
+    const tag = 'regression-tag-' + Date.now();
+    const e1 = await (await fetch(base + '/api/entries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'model', name: 'tagged-1', reason: 'r', tags: [tag, 'shared-tag'] }) })).json();
+    const e2 = await (await fetch(base + '/api/entries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'tool', name: 'tagged-2', reason: 'r', tags: [tag, 'other-tag'] }) })).json();
+    expect(e1.id).toBeTruthy(); expect(e2.id).toBeTruthy();
+    const tags = await (await fetch(base + '/api/tags')).json();
+    expect(tags).toContain(tag);
+    expect(tags).toContain('shared-tag');
+    expect(tags).toContain('other-tag');
+    // deduplicated
+    expect(tags.filter((t: string) => t === tag).length).toBe(1);
+  });
 });
 
 describe('sessions API', () => {
