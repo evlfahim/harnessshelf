@@ -1,4 +1,5 @@
-import { openDatabase, ShelfStore } from '@harnessshelf/core';
+import { openDatabase, ShelfStore, parseImport, applyImport } from '@harnessshelf/core';
+import { readFileSync } from 'node:fs';
 import type { Entry, EntryType, EntryStatus, Session, HistoryEntry } from '@harnessshelf/core';
 
 export interface CliIO {
@@ -129,6 +130,22 @@ export function runCli(opts: CliOptions): number {
         io.stderr('error: usage: session add --name <name> | session list');
         return 2;
       }
+      case 'import': {
+        const { positional, flags } = parseFlags(rest);
+        const file = positional[0];
+        if (!file) { io.stderr('error: usage: import <file> [--yes]'); return 2; }
+        let text: string;
+        try { text = readFileSync(file, 'utf8'); } catch (e: any) { io.stderr(`error: cannot read file: ${e.message}`); return 1; }
+        let proposals;
+        try { proposals = parseImport(text); } catch (e: any) { io.stderr(`error: ${e.message}`); return 1; }
+        io.stdout(`import proposals (${proposals.length}):`);
+        for (const p of proposals) io.stdout(`  [${p.type}] ${p.name} (${p.status})${p.reason ? ' — ' + p.reason : ''}`);
+        if (!flags.yes) { io.stdout('\nreview above; re-run with --yes to apply'); return 0; }
+        const result = applyImport(store, proposals);
+        io.stdout(`created: ${result.created.length}, skipped: ${result.skipped.length}`);
+        for (const s of result.skipped) io.stdout(`  skipped: ${s.name} (${s.reason})`);
+        return 0;
+      }
       case 'help':
       case undefined: {
         io.stdout(`HarnessShelf CLI
@@ -143,6 +160,7 @@ Commands:
   history <entry-id>
   session add --name <name> [--notes ...]
   session list
+  import <file> [--yes]   review and apply a settings/config JSON file
 
 Options:
   --db <path>   database path (default: ./harnessshelf.db)

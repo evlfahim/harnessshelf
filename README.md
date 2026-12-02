@@ -29,6 +29,8 @@ node packages/cli/dist/index.js --db ./harnessshelf.db search "fast"
 node packages/cli/dist/index.js --db ./harnessshelf.db session add --name my-session
 node packages/cli/dist/index.js --db ./harnessshelf.db link <entry-id> <session-id> [--note ...]
 node packages/cli/dist/index.js --db ./harnessshelf.db history <entry-id>
+node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json          # review proposals
+node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json --yes  # apply
 ```
 
 `--db` defaults to `./harnessshelf.db` (or `$HARNESSSHELF_DB`).
@@ -40,6 +42,7 @@ node packages/cli/dist/index.js --db ./harnessshelf.db history <entry-id>
 - Entries: `addEntry({type,name,status?,reason?,tags?})`, `getEntry(id)`, `updateEntry(id, patch)` (records per-field history), `deleteEntry(id)`, `listEntries({type?,status?,tag?,query?})`, `searchEntries(query, filter?)`
 - Sessions: `addSession({name,startedAt?,endedAt?,notes?})`, `getSession(id)`, `listSessions()`
 - Links: `linkSession(entryId, sessionId, note?, usedAt?)`, `unlinkSession(entryId, sessionId)`, `sessionsForEntry(id)`, `entriesForSession(id)`
+- Import: `parseImport(jsonText)` → proposals (array or `{entries:[...]}`, fields name/key/id, type/kind, status, reason/why, tags); `applyImport(store, proposals)` creates entries, skipping duplicates
 - History: `historyForEntry(id)` — every create/update/link is recorded with actor, reason, old/new values
 
 All mutations run in a transaction; entry deletes cascade to tags, links and history.

@@ -63,3 +63,23 @@ describe('cli', () => {
     expect(out.join('\n')).toContain('Usage');
   });
 });
+
+describe('cli import', () => {
+  it('reviews then applies with --yes', async () => {
+    const { writeFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const f = join(dir, 'settings.json');
+    writeFileSync(f, JSON.stringify([{ name: 'gpt-x', type: 'model', reason: 'fast' }]));
+    expect(run(['import', f])).toBe(0);
+    expect(out.join('\n')).toContain('gpt-x');
+    expect(out.join('\n')).toContain('--yes');
+    expect(run(['import', f, '--yes'])).toBe(0);
+    expect(out.join('\n')).toContain('created: 1');
+    expect(run(['list'])).toBe(0);
+    expect(out.join('\n')).toContain('gpt-x');
+  });
+
+  it('errors on missing file', () => {
+    expect(run(['import', '/nonexistent/x.json'])).toBe(1);
+  });
+});
