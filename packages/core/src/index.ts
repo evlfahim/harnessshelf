@@ -8,3 +8,7 @@ export interface ShelfInfo {
 export function shelfInfo(): ShelfInfo {
   return { name: '@harnessshelf/core', version: CORE_VERSION };
 }
+
+export * from './types.js';
+export * from './migrations.js';
+export * from './db.js';
