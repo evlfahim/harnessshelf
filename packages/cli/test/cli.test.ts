@@ -83,3 +83,20 @@ describe('cli import', () => {
     expect(run(['import', '/nonexistent/x.json'])).toBe(1);
   });
 });
+
+describe('session record', () => {
+  it('records a session and links entries', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'shelf-cli-'));
+    const dbPath = join(tmp, 't.db');
+    const out: string[] = [];
+    const io = { stdout: (s: string) => out.push(s), stderr: () => {} };
+    runCli({ dbPath, io, argv: ['add', '--type', 'model', '--name', 'm', '--reason', 'r'] });
+    const entryId = out[0].split(/\s+/)[0];
+    out.length = 0;
+    const code = runCli({ dbPath, io, argv: ['session', 'record', '--name', 'sess', '--entries', entryId] });
+    expect(code).toBe(0);
+    expect(out.join('')).toContain('sess');
+    expect(out.join('')).toContain('entry: m');
+    rmSync(tmp, { recursive: true, force: true });
+  });
+});

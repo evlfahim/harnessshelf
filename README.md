@@ -32,7 +32,7 @@ Serves a local UI at `http://localhost:4317` (override with `PORT`). Data lives 
 - Detail view: reason, tags, linked sessions, and full change history
 - Create/edit/delete entries from the UI (edits record history with a change reason)
 
-REST API (JSON): `GET /api/entries?type=&status=&tag=&q=`, `GET /api/entries/:id` (includes sessions + history), `POST /api/entries`, `PATCH /api/entries/:id`, `DELETE /api/entries/:id`, `GET /api/sessions`, `POST /api/sessions`, `POST /api/sessions/:id/entries`, `GET /api/tags`, `GET /api/meta`.
+REST API (JSON): `GET /api/entries?type=&status=&tag=&q=`, `GET /api/entries/:id` (includes sessions + history), `POST /api/entries`, `PATCH /api/entries/:id`, `DELETE /api/entries/:id`, `GET /api/sessions`, `POST /api/sessions` (accepts `entryIds` to record a session with active entries), `GET /api/sessions/:id` (includes entries), `POST /api/sessions/:id/entries`, `GET /api/tags`, `GET /api/meta`.
 
 ## CLI (@harnessshelf/cli)
 
@@ -42,6 +42,7 @@ node packages/cli/dist/index.js --db ./harnessshelf.db add --type model --name g
 node packages/cli/dist/index.js --db ./harnessshelf.db list [--type model] [--status enabled] [--tag a]
 node packages/cli/dist/index.js --db ./harnessshelf.db search "fast"
 node packages/cli/dist/index.js --db ./harnessshelf.db session add --name my-session
+node packages/cli/dist/index.js --db ./harnessshelf.db session record --name my-session --entries <entry-id>,<entry-id>
 node packages/cli/dist/index.js --db ./harnessshelf.db link <entry-id> <session-id> [--note ...]
 node packages/cli/dist/index.js --db ./harnessshelf.db history <entry-id>
 node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json          # review proposals
@@ -56,6 +57,7 @@ node packages/cli/dist/index.js --db ./harnessshelf.db import ./settings.json --
 
 - Entries: `addEntry({type,name,status?,reason?,tags?})`, `getEntry(id)`, `updateEntry(id, patch)` (records per-field history), `deleteEntry(id)`, `listEntries({type?,status?,tag?,query?})`, `searchEntries(query, filter?)`
 - Sessions: `addSession({name,startedAt?,endedAt?,notes?})`, `getSession(id)`, `listSessions()`
+- Sessions: `addSession(input)`, `recordSession({ name, notes?, entryIds? })` (creates a session and links active entries atomically), `getSession(id)`, `listSessions()`
 - Links: `linkSession(entryId, sessionId, note?, usedAt?)`, `unlinkSession(entryId, sessionId)`, `sessionsForEntry(id)`, `entriesForSession(id)`
 - Import: `parseImport(jsonText)` → proposals (array or `{entries:[...]}`, fields name/key/id, type/kind, status, reason/why, tags); `applyImport(store, proposals)` creates entries, skipping duplicates
 - History: `historyForEntry(id)` — every create/update/link is recorded with actor, reason, old/new values

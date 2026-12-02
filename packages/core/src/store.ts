@@ -162,6 +162,18 @@ export class ShelfStore {
     return this.getSession(id)!;
   }
 
+  recordSession(input: NewSession & { entryIds?: string[] }): Session {
+    const tx = this.db.transaction(() => {
+      const session = this.addSession(input);
+      for (const entryId of input.entryIds ?? []) {
+        if (!this.getEntry(entryId)) throw new Error(`entry not found: ${entryId}`);
+        this.linkSession(entryId, session.id, 'session start');
+      }
+      return this.getSession(session.id)!;
+    });
+    return tx();
+  }
+
   getSession(id: string): Session | null {
     const r = this.db.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as any;
     return r ? rowToSession(r) : null;

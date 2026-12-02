@@ -102,11 +102,21 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
       sendJson(res, 200, store.listSessions());
       return true;
     }
-    // POST /api/sessions
+    // POST /api/sessions  { name, notes?, startedAt?, entryIds? }
     if (req.method === 'POST' && parts[1] === 'sessions' && parts.length === 2) {
       const body = JSON.parse(await readBody(req) || '{}');
-      const session = store.addSession({ name: body.name, notes: body.notes, startedAt: body.startedAt });
+      const session = store.recordSession({
+        name: body.name, notes: body.notes, startedAt: body.startedAt,
+        entryIds: Array.isArray(body.entryIds) ? body.entryIds : (body.entryIds ? [body.entryIds] : []),
+      });
       sendJson(res, 201, session);
+      return true;
+    }
+    // GET /api/sessions/:id
+    if (req.method === 'GET' && parts[1] === 'sessions' && parts.length === 3) {
+      const session = store.getSession(parts[2]);
+      if (!session) { sendJson(res, 404, { error: 'not found' }); return true; }
+      sendJson(res, 200, { ...session, entries: store.entriesForSession(session.id) });
       return true;
     }
     // POST /api/sessions/:id/entries  { entryId }

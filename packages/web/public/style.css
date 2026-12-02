@@ -37,3 +37,8 @@ button.secondary { background:transparent; color:var(--text); border-color:var(-
 .modal input, .modal select, .modal textarea { width:100%; }
 .modal .actions { display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1rem; }
 .error { color:var(--red); font-size:0.85rem; }
+.sessions-heading { margin:1rem 0 0.5rem; font-size:0.85rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+.session-item { padding:0.5rem 0.6rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.4rem; cursor:pointer; font-size:0.85rem; }
+.session-item:hover { border-color:var(--accent); }
+.session-item.active { border-color:var(--accent); background:#1d2330; }
+.session-item .when { color:var(--muted); font-size:0.75rem; }

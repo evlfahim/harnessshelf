@@ -121,6 +121,17 @@ export function runCli(opts: CliOptions): number {
           io.stdout(fmtSession(s));
           return 0;
         }
+        if (sub === 'record') {
+          const { flags } = parseFlags(rest.slice(1));
+          const name = flags.name as string;
+          if (!name) { io.stderr('error: usage: session record --name <name> [--entries id1,id2] [--notes ...]'); return 2; }
+          const entryIds = typeof flags.entries === 'string' ? flags.entries.split(',').map(x => x.trim()).filter(Boolean) : [];
+          const s = store.recordSession({ name, notes: flags.notes as string | undefined, entryIds });
+          io.stdout(fmtSession(s));
+          const linked = store.entriesForSession(s.id);
+          for (const e of linked) io.stdout(`  entry: ${e.name} (${e.id})`);
+          return 0;
+        }
         if (sub === 'list') {
           const sessions = store.listSessions();
           if (sessions.length === 0) { io.stdout('(no sessions)'); return 0; }
@@ -159,6 +170,7 @@ Commands:
   link <entry-id> <session-id> [--note ...]
   history <entry-id>
   session add --name <name> [--notes ...]
+  session record --name <name> [--entries id1,id2] [--notes ...]
   session list
   import <file> [--yes]   review and apply a settings/config JSON file
 

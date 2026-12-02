@@ -60,3 +60,14 @@ describe('web API', () => {
     expect(Array.isArray(tags)).toBe(true);
   });
 });
+
+describe('sessions API', () => {
+  it('records a session with active entries and fetches it', async () => {
+    const entry = await (await fetch(base + '/api/entries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'tool', name: 't-rec', reason: 'r' }) })).json();
+    const res = await fetch(base + '/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'sess-web', entryIds: [entry.id] }) });
+    expect(res.status).toBe(201);
+    const session = await res.json();
+    const detail = await (await fetch(base + '/api/sessions/' + session.id)).json();
+    expect(detail.entries.some((e: any) => e.id === entry.id)).toBe(true);
+  });
+});

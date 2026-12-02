@@ -130,10 +130,58 @@ function openEditModal(e) {
   });
 }
 
+async function loadSessions() {
+  const sessions = await api('/api/sessions');
+  const ul = $('session-list');
+  if (!sessions.length) { ul.innerHTML = '<li class="empty">No sessions yet.</li>'; return; }
+  ul.innerHTML = sessions.map(s => `
+    <li class="session-item" data-id="${s.id}">
+      <div><strong>${escapeHtml(s.name)}</strong></div>
+      <div class="when">${escapeHtml(s.startedAt)}${s.endedAt ? ' → ' + escapeHtml(s.endedAt) : ''}</div>
+    </li>`).join('');
+  ul.querySelectorAll('.session-item').forEach(li => li.addEventListener('click', () => selectSession(li.dataset.id)));
+}
+
+async function selectSession(id) {
+  const s = await api('/api/sessions/' + id);
+  const d = $('detail');
+  $('detail-empty').classList.add('hidden');
+  d.classList.remove('hidden');
+  d.innerHTML = `
+    <h2>${escapeHtml(s.name)}</h2>
+    <div class="field"><span class="badge">session</span></div>
+    <div class="field"><label>Started</label><div>${escapeHtml(s.startedAt)}</div></div>
+    ${s.endedAt ? `<div class="field"><label>Ended</label><div>${escapeHtml(s.endedAt)}</div></div>` : ''}
+    ${s.notes ? `<div class="field"><label>Notes</label><div>${escapeHtml(s.notes)}</div></div>` : ''}
+    <div class="field"><label>Active entries (${s.entries.length})</label>
+      ${s.entries.length ? s.entries.map(e => `<div class="history-item"><strong>${escapeHtml(e.name)}</strong> <span class="badge ${e.status}">${e.status}</span> <span class="badge">${e.type}</span></div>`).join('') : '<div class="empty">No entries attached.</div>'}
+    </div>`;
+  document.querySelectorAll('.session-item').forEach(li => li.classList.toggle('active', li.dataset.id === id));
+}
+
+function openNewSessionModal() {
+  openModal(`
+    <h3>New session</h3>
+    <label>Name</label><input id="s-name" required>
+    <label>Notes</label><textarea id="s-notes" rows="2"></textarea>
+    <label>Active entries (comma separated ids)</label><input id="s-entries" placeholder="entry-id, entry-id…">
+    <div class="error" id="m-error"></div>
+    <div class="actions"><button class="secondary" id="m-cancel">Cancel</button><button id="m-save">Save</button></div>`);
+  $('m-cancel').addEventListener('click', closeModal);
+  $('m-save').addEventListener('click', async () => {
+    try {
+      const entryIds = $('s-entries').value.split(',').map(x => x.trim()).filter(Boolean);
+      await api('/api/sessions', { method: 'POST', body: JSON.stringify({ name: $('s-name').value, notes: $('s-notes').value || undefined, entryIds }) });
+      closeModal(); await loadSessions();
+    } catch (err) { $('m-error').textContent = err.message; }
+  });
+}
+
+$('new-session-btn').addEventListener('click', openNewSessionModal);
 $('new-btn').addEventListener('click', openNewModal);
 $('q').addEventListener('input', () => loadEntries());
 $('type-filter').addEventListener('change', loadEntries);
 $('status-filter').addEventListener('change', loadEntries);
 $('tag-filter').addEventListener('change', loadEntries);
 
-(async () => { await loadMeta(); await loadTags(); await loadEntries(); })();
+(async () => { await loadMeta(); await loadTags(); await loadEntries(); await loadSessions(); })();

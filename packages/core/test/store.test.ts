@@ -107,3 +107,18 @@ describe('sessions and links', () => {
     expect(store.listSessions().map(s => s.name)).toEqual(['new', 'old']);
   });
 });
+
+describe('recordSession', () => {
+  it('creates a session and links active entries', () => {
+    const e1 = store.addEntry({ type: 'model', name: 'm1', reason: 'r' });
+    const e2 = store.addEntry({ type: 'tool', name: 't1', reason: 'r' });
+    const s = store.recordSession({ name: 'sess-1', entryIds: [e1.id, e2.id] });
+    expect(s.name).toBe('sess-1');
+    expect(store.entriesForSession(s.id).map(e => e.id).sort()).toEqual([e1.id, e2.id].sort());
+    expect(store.sessionsForEntry(e1.id).some(x => x.id === s.id)).toBe(true);
+  });
+
+  it('throws if an entry id is unknown', () => {
+    expect(() => store.recordSession({ name: 'sess-2', entryIds: ['nope'] })).toThrow(/entry not found/);
+  });
+});
