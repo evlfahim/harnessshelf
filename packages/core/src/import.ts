@@ -31,7 +31,7 @@ function normalizeItem(raw: any, index: number): ImportProposal {
   if (!name || typeof name !== 'string') throw new Error(`item[${index}]: missing name`);
   const status = raw.status ?? 'enabled';
   if (!ENTRY_STATUSES.includes(status)) throw new Error(`item[${index}]: invalid status: ${status}`);
-  const tags = Array.isArray(raw.tags) ? raw.tags.filter(t => typeof t === 'string') : [];
+  const tags = Array.isArray(raw.tags) ? raw.tags.filter((t: unknown) => typeof t === 'string') : [];
   return {
     type: inferType(raw),
     name: name.trim(),

@@ -1,0 +1,41 @@
+{
+  "name": "harnessshelf-vscode",
+  "displayName": "HarnessShelf",
+  "description": "Local-first shelf that records why each model/tool/prompt is enabled",
+  "version": "0.1.0",
+  "publisher": "harnessshelf",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/extension.js",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=20"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onView:harnessshelf.sidebar", "onCommand:harnessshelf.toggleEntry", "onCommand:harnessshelf.refresh"],
+  "contributes": {
+    "views": {
+      "explorer": [
+        { "id": "harnessshelf.sidebar", "name": "HarnessShelf" }
+      ]
+    },
+    "commands": [
+      { "command": "harnessshelf.toggleEntry", "title": "HarnessShelf: Toggle entry (prompt for reason)" },
+      { "command": "harnessshelf.refresh", "title": "HarnessShelf: Refresh sidebar" }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@harnessshelf/core": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -35,7 +35,7 @@ VS Code extension: the core shelf logic lives in a framework-agnostic TypeScript
 - [x] 6. Build the local web UI (browse, search, filter, detail view with reason + linked sessions + history)
 - [x] 7. Add session recording: CLI/UI command to log a session and attach active entries
 - [x] 8. Add export/import (JSON) and a portable backup command with tests
-- [ ] 9. Write the VS Code plugin skeleton (package.json, extension entry, sidebar tree view) calling the core package
+- [x] 9. Write the VS Code plugin skeleton (package.json, extension entry, sidebar tree view) calling the core package
 - [ ] 10. Wire the plugin to the local store and add a toggle command that prompts for the reason when enabling an entry
 - [ ] 11. Add end-to-end smoke test: create entry, link session, export, re-import
 - [ ] 12. Write the README: how to run the web UI and CLI, how to install the VS Code plugin, and how to turn the core into a plugin

@@ -67,3 +67,19 @@ node packages/cli/dist/index.js --db ./harnessshelf.db restore ./backup.json    
 - History: `historyForEntry(id)` — every create/update/link is recorded with actor, reason, old/new values
 
 All mutations run in a transaction; entry deletes cascade to tags, links and history.
+
+## VS Code plugin (packages/vscode-plugin)
+
+Skeleton extension that renders the shelf in the sidebar and toggles entries with a reason prompt.
+
+```sh
+npm install
+npm run build --workspace @harnessshelf/core
+npm run build --workspace harnessshelf-vscode
+```
+
+- Sidebar view `harnessshelf.sidebar` lists all entries (type · status); clicking an entry toggles enabled/disabled.
+- Commands: `harnessshelf.toggleEntry` (prompts for a reason when toggling), `harnessshelf.refresh`.
+- Config: `harnessshelf.dbPath` (defaults to `./harnessshelf.db` in the workspace root).
+
+To try it: open the repo in VS Code, press F5 (or install the packaged extension). The extension calls `@harnessshelf/core` (`openDatabase` + `ShelfStore`) — no duplicated logic.
