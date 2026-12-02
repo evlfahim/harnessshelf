@@ -40,3 +40,13 @@ describe('toggleEntryStatus', () => {
     expect(() => toggleEntryStatus(store, 'nope', 'x')).toThrow();
   });
 });
+
+describe('toggleEntryStatus enabling', () => {
+  it('flips disabled->enabled and records history', () => {
+    const e = store.addEntry({ type: 'prompt', name: 'p', status: 'disabled' });
+    const updated = toggleEntryStatus(store, e.id, 'needed again');
+    expect(updated.status).toBe('enabled');
+    const hist = store.listHistory().filter(h => h.entryId === e.id);
+    expect(hist.some(h => h.reason === 'needed again')).toBe(true);
+  });
+});

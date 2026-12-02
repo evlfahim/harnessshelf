@@ -50,14 +50,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (!picked) return;
         target = picked.item;
       }
-      const reason = await vscode.window.showInputBox({
-        title: `Why ${target.status === 'enabled' ? 'disable' : 'enable'} ${target.label}?`,
-        prompt: 'Record the reason for this change',
-        ignoreFocusOut: true,
-      });
-      if (reason === undefined) return; // cancelled
+      const enabling = target.status !== 'enabled';
+      let reason: string;
+      if (enabling) {
+        const input = await vscode.window.showInputBox({
+          title: `Why enable ${target.label}?`,
+          prompt: 'Record the reason for enabling this entry',
+          ignoreFocusOut: true,
+          validateInput: v => (v.trim() ? undefined : 'A reason is required to enable an entry'),
+        });
+        if (input === undefined) return; // cancelled
+        reason = input.trim();
+      } else {
+        reason = 'disabled from VS Code';
+      }
       try {
-        toggleEntryStatus(store, target.id, reason || 'toggled from VS Code');
+        toggleEntryStatus(store, target.id, reason);
         provider.refresh();
       } catch (err) {
         vscode.window.showErrorMessage(`HarnessShelf: ${(err as Error).message}`);

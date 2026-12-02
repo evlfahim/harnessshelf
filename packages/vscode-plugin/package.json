@@ -11,18 +11,43 @@
     "vscode": "^1.85.0",
     "node": ">=20"
   },
-  "categories": ["Other"],
-  "activationEvents": ["onView:harnessshelf.sidebar", "onCommand:harnessshelf.toggleEntry", "onCommand:harnessshelf.refresh"],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:harnessshelf.sidebar",
+    "onCommand:harnessshelf.toggleEntry",
+    "onCommand:harnessshelf.refresh"
+  ],
   "contributes": {
     "views": {
       "explorer": [
-        { "id": "harnessshelf.sidebar", "name": "HarnessShelf" }
+        {
+          "id": "harnessshelf.sidebar",
+          "name": "HarnessShelf"
+        }
       ]
     },
     "commands": [
-      { "command": "harnessshelf.toggleEntry", "title": "HarnessShelf: Toggle entry (prompt for reason)" },
-      { "command": "harnessshelf.refresh", "title": "HarnessShelf: Refresh sidebar" }
-    ]
+      {
+        "command": "harnessshelf.toggleEntry",
+        "title": "HarnessShelf: Toggle entry (prompt for reason)"
+      },
+      {
+        "command": "harnessshelf.refresh",
+        "title": "HarnessShelf: Refresh sidebar"
+      }
+    ],
+    "configuration": {
+      "title": "HarnessShelf",
+      "properties": {
+        "harnessshelf.dbPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the HarnessShelf SQLite database (defaults to <workspace>/harnessshelf.db)"
+        }
+      }
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

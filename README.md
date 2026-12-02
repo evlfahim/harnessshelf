@@ -79,7 +79,7 @@ npm run build --workspace harnessshelf-vscode
 ```
 
 - Sidebar view `harnessshelf.sidebar` lists all entries (type · status); clicking an entry toggles enabled/disabled.
-- Commands: `harnessshelf.toggleEntry` (prompts for a reason when toggling), `harnessshelf.refresh`.
+- Commands: `harnessshelf.toggleEntry` (prompts for a required reason when enabling; disabling records a default reason), `harnessshelf.refresh`.
 - Config: `harnessshelf.dbPath` (defaults to `./harnessshelf.db` in the workspace root).
 
 To try it: open the repo in VS Code, press F5 (or install the packaged extension). The extension calls `@harnessshelf/core` (`openDatabase` + `ShelfStore`) — no duplicated logic.
